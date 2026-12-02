@@ -1,3 +1,41 @@
+| 2026-12-02 | D-025 to D-029 added from Stages 1 to 3 and the production smoke work. |
+
+
+STANDING RULES (apply to this task and every later one)
+- Read docs/decisions.md first. Do not contradict a decided entry. If a
+  change needs one to change, stop and tell me.
+- Do not run git commit or git push. I do that myself.
+- Never ask me for real secrets. Never open, edit or print any .env file.
+  Never connect to Atlas. Placeholders only.
+- Every claim needs evidence from real command output. Do not write
+  Pass over failing output. Do not report a check as passed unless you
+  ran it. If a check cannot be run, say "not run" and why.
+- A secret scan must show bytes scanned. Use: gitleaks dir . -v
+  (and gitleaks git -v for history). Zero bytes scanned is not a pass.
+- Every script you name must exist in package.json. Run it, don't assume.
+- Audits are time-dependent. Report npm audit, npm audit --omit=dev and
+  npm outdated --workspaces verbatim. Do not run npm audit fix --force.
+- A test that cannot fail is not a test. For every new test or
+  assertion, break the thing it protects, show it FAIL, then restore it
+  and show it pass.
+- Windows: renaming a directory can fail while the IDE holds a watch
+  handle. Rename a file inside it instead, and say you did.
+- Child processes get an explicit minimal env. Never spread process.env.
+- Do not add dependencies without telling me why. Run npx depcheck.
+- Finish with: files changed, real command output, what you did NOT do
+  or are unsure about, and commands for me to verify.
+
+SECURITY (report each of the 20 as pass, fail or not applicable, with
+evidence): 1 api keys hidden, 2 env variables checked, 3 admin routes
+protected, 4 authentication, 5 user access checks, 6 forms sanitised,
+7 XSS, 8 rate limiting, 9 api endpoints secured, 10 CORS, 11 security
+headers, 12 debug off, 13 dependencies updated, 14 unused packages
+removed, 15 exposed files, 16 database secured, 17 passwords hashed
+properly, 18 git checked for leaked secrets, 19 full security audit,
+20 make no mistake.
+
+TESTS: write the tests, run the tests, do not fake the tests.
+
 # Decisions log
 
 Project: turf-matchmaking (MERN + TypeScript)
@@ -90,8 +128,18 @@ Last updated: 2026-11-16
 
 ### D-024 
 - Decision: ESLint 9 and TypeScript 5.9 for now, not ESLint 10 or TypeScript 7.
-- Why: A major toolchain jump mid-project risks breaking tooling. The audit is clean, so waiting has no security cost. Revisit after Phase 1..
+- Why: A major toolchain jump mid-project risks breaking tooling. The audit is clean, so waiting has no security cost. Revisit after Phase 1.
 - Status: Decided
+
+| D-025 | ESM everywhere (`"type": "module"`, NodeNext). Relative imports use `.js` extensions. | Decided | One module system across shared, server and client. `shared` is built and imported by the server under plain Node, so a CommonJS/ESM mix would break at runtime. |
+
+| D-026 | Express 5 and Mongoose 9, with `mongoose.set('sanitizeFilter', true)`. | Decided | Current majors, so no migration later. Express 5 makes `req.query` read-only, so validated query values live in `res.locals.validated.query`. |
+
+| D-027 | No `express-mongo-sanitize`. Operator injection is blocked by Zod strict schemas at the edge plus Mongoose `sanitizeFilter`. | Decided | The package mutates `req.query`, which Express 5 doesn't allow, and two layers already cover the risk. Trade-off: every route must validate its input, and a missing schema is a bug. |
+
+| D-028 | Logging with Pino and pino-http. `authorization`, `cookie` and `set-cookie` are redacted. | Decided | Structured logs that are safe to read on Render. Redaction is tested, so it can't silently regress when auth is added. |
+
+| D-029 | Process rule: before every push, `npm audit --omit=dev` must report 0, and the full `npm audit` is read and either fixed or explained. | Decided | Audits are time-dependent. A clean result last week proved nothing (`cross-spawn` appeared on 2026-12-02). Production dependencies are blocking, and dev-only findings are reviewed. |
 
 ## Change log
 
