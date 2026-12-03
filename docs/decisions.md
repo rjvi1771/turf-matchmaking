@@ -1,4 +1,4 @@
-| 2026-12-02 | D-025 to D-029 added from Stages 1 to 3 and the production smoke work. |
+
 
 
 STANDING RULES (apply to this task and every later one)
@@ -140,6 +140,11 @@ Last updated: 2026-11-16
 | D-028 | Logging with Pino and pino-http. `authorization`, `cookie` and `set-cookie` are redacted. | Decided | Structured logs that are safe to read on Render. Redaction is tested, so it can't silently regress when auth is added. |
 
 | D-029 | Process rule: before every push, `npm audit --omit=dev` must report 0, and the full `npm audit` is read and either fixed or explained. | Decided | Audits are time-dependent. A clean result last week proved nothing (`cross-spawn` appeared on 2026-12-02). Production dependencies are blocking, and dev-only findings are reviewed. |
+| D-030 | Client stack: Vite, React 19 and TypeScript (strict). Tests with Vitest, React Testing Library and jsdom. Native `fetch`, with no HTTP library and no CSS framework yet. | Decided | Fewer dependencies means a smaller audit surface and less to keep updated. The same test runner is used in all three workspaces. |
+| D-031 | Cold-start behaviour: the client calls the API with a relative URL, shows "waking the server" after 4 seconds, aborts after 70 seconds and offers a Retry button. | Decided | Render's free tier sleeps and can take 30 to 60 seconds to wake. A first-time visitor must see a clear message, not a blank or broken page. |
+| D-032 | Vercel build and headers: root directory `client` with source files outside the root included. `shared` is built before `client`. `/api/:path*` is rewritten to the Render service before the SPA fallback. CSP is `default-src 'self'` with no inline scripts or styles. Source maps are off in production. | Decided | Same-origin `/api` keeps cookies working without third-party cookie problems (D-018). A strict CSP limits the damage of any XSS bug. |
+| D-033 | Atlas access in production: Atlas access list allows only my own IPs and Render's published outbound ranges for the Singapore region. No 0.0.0.0/0.| Decided | 
+| D-034 | Proxy hop count: `TRUST_PROXY` is currently `1`. To be verified against the logged `req.ip` once the Vercel rewrite is live. | Open | Wrong hop count means rate limits key on a proxy address instead of the visitor, so everyone behind one proxy shares a bucket. |
 
 ## Change log
 
@@ -147,3 +152,4 @@ Last updated: 2026-11-16
 | --- | --- |
 | 2026-11-16 | File created. D-015 corrects the earlier TTL-index suggestion for payment holds. |
 | 2026-11-16 | D-007 to D-021 confirmed as recommended. D-022 (app name) still open. |
+| 2026-12-03 | D-030 to D-034 added: client stack, cold-start behaviour, Vercel build and CSP, Atlas access, proxy hop count (open). |

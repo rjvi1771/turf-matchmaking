@@ -1,0 +1,147 @@
+:root {
+  color-scheme: light;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: #0f172a;
+  background-color: #f8fafc;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.page-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 2.5rem;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-title {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  color: #334155;
+}
+
+.health-card {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.card-heading {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.status-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-loading {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+.status-waking {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-ok {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.status-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.status-message {
+  margin: 0;
+  font-size: 1rem;
+  color: #1e293b;
+}
+
+.status-detail {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #334155;
+}
+
+.retry-button {
+  margin-top: 0.5rem;
+  align-self: flex-start;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #0f172a;
+  border: 2px solid #0f172a;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.retry-button:hover {
+  background-color: #1e293b;
+}
+
+.retry-button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.page-footer {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: #475569;
+}
+
+@media (max-width: 600px) {
+  .page-shell {
+    padding: 2rem 1rem;
+  }
+
+  .health-card {
+    padding: 1.5rem;
+  }
+}
