@@ -1,9 +1,12 @@
-import pino, { type Logger } from 'pino';
+import pino, { type DestinationStream, type Logger } from 'pino';
 
 export type { Logger };
 
-export function createLogger(level: string = 'info'): Logger {
-  return pino({
+export function createLogger(
+  level: string = 'info',
+  stream?: DestinationStream
+): Logger {
+  const options: pino.LoggerOptions = {
     level,
     redact: {
       paths: [
@@ -19,7 +22,9 @@ export function createLogger(level: string = 'info'): Logger {
       ],
       remove: true,
     },
-  });
+  };
+
+  return stream ? pino(options, stream) : pino(options);
 }
 
 export const logger: Logger = createLogger();
