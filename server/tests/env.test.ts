@@ -214,5 +214,5 @@ describe('Environment validation', () => {
       exitSpy.mockRestore();
       process.env = originalEnv;
     }
-  });
+  }, 20_000); // Slow on a cold cache: the first import of the whole app can take several seconds on Windows.
 });
