@@ -1,4 +1,4 @@
-import express, { Express, Request } from 'express';
+import express, { Express } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -10,27 +10,6 @@ import { notFound } from './middleware/notFound.js';
 import { createErrorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/health.js';
 import { createLogger, type Logger } from './utils/logger.js';
-
-// TEMPORARY: remove after D-034 is decided
-const DIAGNOSTIC_LOG_XFF = true;
-
-function getDiagnosticIpProps(req: Request) {
-  const rawHeader = req.headers['x-forwarded-for'];
-  const rawXff = Array.isArray(rawHeader) ? rawHeader.join(', ') : rawHeader;
-  const xffEntries = rawXff
-    ? rawXff
-        .split(',')
-        .map((entry) => entry.trim())
-        .filter(Boolean).length
-    : 0;
-
-  return {
-    ip: req.ip,
-    xffEntries,
-    ...(DIAGNOSTIC_LOG_XFF && rawXff !== undefined ? { xff: rawXff } : {}),
-  };
-}
-// END TEMPORARY
 
 export function createApp(config: Env, customLogger?: Logger): Express {
   const app = express();
@@ -60,13 +39,7 @@ export function createApp(config: Env, customLogger?: Logger): Express {
 
   // 6. HTTP request logging (redacts authorization and cookie headers)
   if (config.LOG_LEVEL !== 'silent') {
-    app.use(
-      pinoHttp({
-        logger,
-        // TEMPORARY: remove after D-034 is decided
-        customProps: (req) => getDiagnosticIpProps(req as Request),
-      })
-    );
+    app.use(pinoHttp({ logger }));
   }
 
   // 7. Routes
