@@ -8,6 +8,7 @@
     "dev": "tsx watch --env-file=.env src/server.ts",
     "presmoke:prod": "npm run build --workspace=@turf-matchmaking/shared && npm run build --workspace=server",
     "pretest": "npm run build --workspace=@turf-matchmaking/shared",
+    "pretypecheck": "npm run build --workspace=@turf-matchmaking/shared",
     "smoke:prod": "node scripts/prod-smoke.mjs",
     "start": "node dist/server.js",
     "test": "vitest run",

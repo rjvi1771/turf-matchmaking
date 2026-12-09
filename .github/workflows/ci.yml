@@ -24,6 +24,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Scan full git history with Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          # Built-in GitHub Actions token (no custom repository secret required)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -65,9 +71,3 @@ jobs:
         # devDependency-only advisories; continue-on-error applies only here.
         continue-on-error: true
         run: npm audit
-
-      - name: Scan full git history with Gitleaks
-        uses: gitleaks/gitleaks-action@v3
-        env:
-          # Built-in GitHub Actions token (no custom repository secret required)
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
