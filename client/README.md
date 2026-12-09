@@ -36,7 +36,7 @@ Never put secrets, API keys, database URLs, or tokens in any `VITE_` environment
 - **Framework Preset:** Vite
 - **Root Directory:** `client`
 - **Include source files outside of the Root Directory:** Enabled (`ON`), so Vercel can access the root `package.json`, `package-lock.json`, and `shared/` workspace.
-- **Install Command:** `cd .. && npm ci`
+- **Install Command:** `cd .. && npm ci --include=dev`
 - **Build Command:** `cd .. && npm run build -w @turf-matchmaking/shared && npm run build -w client`
 - **Output Directory:** `dist`
 
