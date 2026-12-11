@@ -86,7 +86,7 @@ describe('Server Application Integration Tests', () => {
         ? { systemBinary: binaryPath, version: '8.0.4' }
         : { version: '8.0.4' },
     });
-  });
+  }, 120000); // cold-cache binary download
 
   afterAll(async () => {
     await disconnectDb();
