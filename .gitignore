@@ -12,7 +12,7 @@ coverage/
 .env
 .env.*
 !.env.example
-
+results.sarif
 # Logs
 *.log
 logs/
