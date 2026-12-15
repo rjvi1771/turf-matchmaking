@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Scan full git history with Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          # Built-in GitHub Actions token (no custom repository secret required)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cache MongoDB binary
+        uses: actions/cache@v6
+        with:
+          path: server/.mongodb-binaries
+          key: ${{ runner.os }}-mongodb-8.0.4
+
+      - name: Install dependencies
+        run: npm ci --include=dev
+
+      - name: Check formatting
+        run: npx prettier --check .
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Build workspaces
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run production smoke tests
+        run: npm run smoke:prod -w server
+
+      - name: Production dependency audit
+        run: npm audit --omit=dev
+
+      - name: Full dependency audit (advisory only)
+        # D-035: Full npm audit is kept visible in logs without failing CI on
+        # devDependency-only advisories; continue-on-error applies only here.
+        continue-on-error: true
+        run: npm audit

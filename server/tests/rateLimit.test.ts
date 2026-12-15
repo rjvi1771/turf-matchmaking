@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import express from 'express';
+import { createApp } from '../src/app.js';
+import { validateEnv } from '../src/config/env.js';
 import {
   createGlobalLimiter,
   createAuthLimiter,
@@ -176,5 +178,48 @@ describe('Rate Limiting Enforcement', () => {
         message: 'Too many authentication attempts, please try again later',
       },
     });
+  });
+
+  it('D-034: TRUST_PROXY=4 keys global rate-limit buckets on visitor IP (4th from right in X-Forwarded-For)', async () => {
+    const parsedEnv = validateEnv({
+      NODE_ENV: 'production',
+      PORT: '4000',
+      MONGODB_URI: 'mongodb://localhost:27017/turf_test',
+      CLIENT_ORIGIN: 'http://localhost:5173',
+      TRUST_PROXY: '4',
+      RATE_LIMIT_MAX: '10',
+      RATE_LIMIT_WINDOW_MINUTES: '15',
+      LOG_LEVEL: 'silent',
+    });
+    if (!parsedEnv.success) {
+      throw new Error(`Invalid test env: ${parsedEnv.errors.join(', ')}`);
+    }
+
+    const app = createApp(parsedEnv.data);
+
+    // 4-hop chain: visitor, vercel, cloudflare, render
+    const visitorAChain1 =
+      '203.0.113.10, 198.51.100.1, 198.51.100.2, 198.51.100.3';
+    const visitorAChain2 =
+      '203.0.113.10, 198.51.100.11, 198.51.100.12, 198.51.100.3';
+    const visitorBChain =
+      '203.0.113.20, 198.51.100.1, 198.51.100.2, 198.51.100.3';
+
+    // Two requests from same visitor share one bucket (remaining decreases 9 -> 8)
+    const resA1 = await request(app)
+      .get('/api/v1/rate-limit-probe')
+      .set('X-Forwarded-For', visitorAChain1);
+    expect(resA1.headers['ratelimit-remaining']).toBe('9');
+
+    const resA2 = await request(app)
+      .get('/api/v1/rate-limit-probe')
+      .set('X-Forwarded-For', visitorAChain2);
+    expect(resA2.headers['ratelimit-remaining']).toBe('8');
+
+    // Different visitor at 4th position from right gets a separate bucket (remaining resets to 9)
+    const resB1 = await request(app)
+      .get('/api/v1/rate-limit-probe')
+      .set('X-Forwarded-For', visitorBChain);
+    expect(resB1.headers['ratelimit-remaining']).toBe('9');
   });
 });
