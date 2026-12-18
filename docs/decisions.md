@@ -211,6 +211,17 @@ Planned, not built yet: a unique partial index on `(turfId, date, slotStart)` wi
 - Why: Major-version tags like @v7 pick up fixes without editing the workflow, and Dependabot raises a PR when a new major appears. Trade-off: tags can be moved, so a compromised action could change what runs. Pinning to a commit SHA is stronger and a later hardening step. This workflow has read-only permissions and no secrets, which limits the damage.
 - Status: Decided
 
+
+### D-038 Branch protection on main
+
+- Decision: `main` is protected by a GitHub ruleset named `protect-main` (enforcement Active, bypass list empty). Changes reach `main` only through a pull request (0 required approvals) with the `ci` status check passing. Force pushes and branch deletion are blocked. Linear history and "require branches to be up to date" are off.
+- Why: (rewrite in your own words) Render and Vercel deploy every push to `main`. On 2026-12-15 a dependency patch went straight to `main` and to production with no CI, because the workflow was not on `main` yet. Making the PR and the `ci` check mandatory means a broken commit cannot be deployed by accident. The bypass list is empty so the rule applies to me too. Approvals are 0 because I am the only developer.
+- Alternatives considered: required approvals (not possible solo); requiring up-to-date branches (more rebases on every Dependabot PR, so deferred); classic branch protection (same effect, less flexible).
+- Trade-off: every change, even a one-line fix, needs a branch, a PR and about a minute of CI. For an emergency, set enforcement to Disabled, fix, then re-enable it.
+- Verified: a direct `git push origin main` was rejected on 2026-12-18 with GH013 ("Changes must be made through a pull request" and required check "ci" expected).
+- Pending verification: Render Auto-Deploy is set to "After CI Checks Pass". Confirm on the next merge that the deploy waits for CI, then change this line to Verified.
+- Status: Decided
+
 ## Change log
 
 | Date | Change |
@@ -220,3 +231,4 @@ Planned, not built yet: a unique partial index on `(turfId, date, slotStart)` wi
 | 2026-12-04 | D-034 written in full: TRUST_PROXY=4 from a logged 4-hop chain. Left Open until verification V1 to V3 are done. |
 | 2026-12-08 | D-034 verified (V1 to V3) and set to Decided: TRUST_PROXY=4. |
 | 2026-12-08 | Added D-035 (CI audit policy), D-036 (Dependabot), and D-037 (action pinning) as Decided; updated Last updated date. |
+| 2026-12-18 | D-038 added: main protected by ruleset (PR + ci required). |
